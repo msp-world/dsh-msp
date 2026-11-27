@@ -1,0 +1,46 @@
+{
+  "name": "dsh-msp",
+  "version": "0.5.0",
+  "description": "把本机 MSP 网络上每个节点的工具与 A2A 技能（原生 msp/a2a）暴露给 DeepSeek Harness（含 ESP32 设备、长任务等待、通知）",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "README.zh.md",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "msp",
+    "esp32"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/msp-world/dsh-msp.git"
+  },
+  "homepage": "https://github.com/msp-world/dsh-msp#readme",
+  "bugs": {
+    "url": "https://github.com/msp-world/dsh-msp/issues"
+  }
+}

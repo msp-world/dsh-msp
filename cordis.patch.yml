@@ -1,0 +1,48 @@
+# dsh-msp：把本机 MSP 网络上每个节点的工具接到 DeepSeek Harness
+# 行按 id 定位；后写覆盖先写，config 整行替换（不合并）。
+- insert:
+    - id: dsh-msp
+      name: dsh-msp
+      config:
+        nodesDir: ~/.msp/nodes
+        includeNodes: []
+        excludeNodes: []
+        toolPrefix: msp_
+        discoveryMs: 3000
+        callTimeoutMs: 30000
+        retryMs: 3000
+        staleAfterMs: 30000
+        maxPeers: 16
+        # —— 通知：把"需要你"的瞬间弹到灵动岛 ——
+        # 两条通道：公告(信号,广播) + 投递(工具,命令)
+        signalPath: dsh.attention.requested
+        useSignal: true                 # 广播"需要用户注意"，供联动方订阅
+        useTool: true                   # 真正弹窗（只有命令能弹）
+        notifyNode: notchpeninsula      # 用哪个节点弹（没连上会自动找别的）
+        notifyIcon: true                # 通知带鲸鱼娘图标（lib/icon.js 内联 base64，零 I/O）
+        notifyIconPath: null            # 想换图才填路径；读不到会退回内置图
+        notifyMinIntervalMs: 3000       # 同类通知的最小间隔
+        notifyOnApproval: true          # 有操作等你确认
+        notifyOnQuestion: true          # 模型在问你问题
+        notifyOnTurnEnd: true           # 一轮任务结束
+        turnEndMinMs: 20000             # 只有跑够这么久才提醒，避免刷屏
+        # —— A2A：原生 msp/a2a（信号级互通，不经过 HTTP） ——
+        a2aEnabled: true                # 把对端宣告的 msp/a2a 技能投影成 msp_<节点>_a2a_<技能> 工具
+        a2aTimeoutMs: 120000            # 单次 A2A 调用的等待上限（长任务可调大）
+        # 外部标准 A2A agent（HTTP JSON-RPC）。例如 OneTHU A2A 插件：
+        # a2aAgents:
+        #   - name: onethu
+        #     url: http://127.0.0.1:8790/
+        a2aAgents: []
+        # —— 信号注入：把 MSP 广播信号推进指定会话（默认关） ——
+        # 只有命中规则的信号才会进对话；未命中的直接丢弃。
+        # deliver 阶段 1 只支持 context（注入到下一个 step，不额外开回合）。
+        signals:
+          inbound: false                # 总开关；false 时下面的规则不生效
+          rules: []
+          # 示例：
+          #   - match: "sensor.soil.**"   # 通配：* 恰好一段，** 零到多段
+          #     session: "<目标会话 id>"   # 目标会话（agent id）
+          #     deliver: context
+          #     throttleMs: 2000          # 同一规则最小投递间隔
+        verbose: false                  # 打开会把每次事件首次命中的 payload 打进日志
